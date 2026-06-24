@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Al Nasser Outlet — Checkout Counter</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:   #F7F4EF;
+      --ink:     #1A1A18;
+      --muted:   #7A7870;
+      --border:  #DDD9D2;
+      --accent:  #8B3A2A;
+      --accent2: #C4956A;
+      --success: #3A6B47;
+      --radius:  2px;
+      --mono:    'Inter', sans-serif;
+      --serif:   'Cormorant Garamond', Georgia, serif;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 100vh;
+    }
+
+    .panel-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4rem 5vw;
+      border-right: 1px solid var(--border);
+      position: relative;
+    }
+
+    .panel-left::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 10%; bottom: 10%;
+      width: 3px;
+      background: var(--accent);
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .panel-left h1 {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(2rem, 3.5vw, 2.8rem);
+      line-height: 1.1;
+      margin-bottom: .5rem;
+    }
+
+    .panel-left h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 1.25rem;
+    }
+
+    .field label {
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .field input {
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      padding: 10px 0;
+      font-family: var(--mono);
+      font-size: 15px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color .25s;
+      border-radius: 0;
+      width: 100%;
+    }
+
+    .field input:focus { border-bottom-color: var(--accent); }
+    .field input::placeholder { color: #C5C2BA; }
+
+    .field .error-msg {
+      font-size: 11px;
+      color: #B03A2A;
+      display: none;
+      margin-top: 3px;
+    }
+
+    .field .error-msg.show { display: block; }
+
+    .btn-submit {
+      margin-top: 2rem;
+      width: 100%;
+      padding: 14px 0;
+      background: var(--ink);
+      color: var(--cream);
+      border: none;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: var(--radius);
+      position: relative;
+      overflow: hidden;
+      transition: background .25s;
+    }
+
+    .btn-submit:hover  { background: var(--accent); }
+    .btn-submit:active { transform: scale(.99); }
+
+    .btn-submit .spinner {
+      display: none;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      position: absolute;
+      right: 20px; top: 50%;
+      transform: translateY(-50%);
+    }
+    .btn-submit.loading .spinner { display: block; }
+
+    @keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
+
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 1.25rem;
+      padding: 12px 16px;
+      background: #EBF3EE;
+      border-left: 3px solid var(--success);
+      border-radius: var(--radius);
+      font-size: 13px;
+      color: var(--success);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity .35s, transform .35s;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast svg { flex-shrink: 0; }
+
+    .panel-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem 5vw;
+      text-align: center;
+      background: var(--ink);
+      color: var(--cream);
+    }
+
+    .panel-right .eyebrow { color: var(--accent2); }
+
+    .panel-right h2 {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+      line-height: 1.2;
+      margin-bottom: .5rem;
+      color: var(--cream);
+    }
+
+    .panel-right .subtitle { color: #9A978F; margin-bottom: 2.5rem; }
+
+    .qr-wrap { position: relative; display: inline-block; }
+
+    .qr-wrap::before,
+    .qr-wrap::after,
+    .qr-inner::before,
+    .qr-inner::after {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+    }
+    .qr-wrap::before  { top: -6px;    left: -6px;    border-top: 2px solid var(--accent2); border-left: 2px solid var(--accent2); }
+    .qr-wrap::after   { top: -6px;    right: -6px;   border-top: 2px solid var(--accent2); border-right: 2px solid var(--accent2); }
+    .qr-inner::before { bottom: -6px; left: -6px;    border-bottom: 2px solid var(--accent2); border-left: 2px solid var(--accent2); }
+    .qr-inner::after  { bottom: -6px; right: -6px;   border-bottom: 2px solid var(--accent2); border-right: 2px solid var(--accent2); }
+
+    .qr-inner {
+      position: relative;
+      width: 200px; height: 200px;
+      border: 1px solid #333;
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #111;
+      gap: 12px;
+    }
+
+    /* Make the QR image clickable */
+    .qr-inner a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .qr-inner img {
+      width: 160px;
+      height: 160px;
+      object-fit: contain;
+    }
+
+    .qr-label {
+      font-size: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 1.5rem;
+    }
+
+    .social-row {
+      display: flex;
+      gap: 24px;
+      margin-top: 2rem;
+      align-items: center;
+    }
+
+    .social-link {
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #9A978F;
+      text-decoration: none;
+      transition: color .2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .social-link:hover { color: var(--accent2); }
+
+    .social-link svg {
+      width: 14px; height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .dot-sep { color: #444; font-size: 18px; line-height: 1; }
+
+    .store-stamp {
+      margin-top: 3rem;
+      font-family: var(--serif);
+      font-size: 11px;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      font-weight: 500;
+      font-size: 1.1rem;
+    }
+
+    @media (max-width: 768px) {
+      .shell { grid-template-columns: 1fr; grid-template-rows: auto auto; }
+      .panel-left {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 3rem 1.5rem;
+      }
+      .panel-left::before {
+        top: 0; bottom: auto;
+        left: 1.5rem; right: 1.5rem;
+        width: auto; height: 3px;
+      }
+      .panel-right { padding: 3rem 1.5rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="shell">
+
+    <!-- LEFT: Form -->
+    <section class="panel-left" aria-label="Customer sign-up form">
+
+      <p class="eyebrow">Al Nasser Outlet</p>
+
+      <h1>Welcome,<br>join our <em>list</em></h1>
+      <p class="subtitle">Share your details and be the first to know about our latest deals &amp; arrivals.</p>
+
+      <!-- Name field -->
+      <div class="field">
+        <label for="customerName">Full name</label>
+        <input
+          id="customerName"
+          type="text"
+          placeholder="e.g. Ahmad Al-Nasser"
+          autocomplete="name"
+        />
+      </div>
+
+      <!-- Phone field -->
+      <div class="field">
+        <label for="customerPhone">Phone number</label>
+        <input
+          id="customerPhone"
+          type="tel"
+          placeholder="07X XXX XXXX"
+          autocomplete="tel"
+          maxlength="10"
+        />
+        <span class="error-msg" id="phoneError">Please enter a valid 10-digit number starting with 077, 078, or 079</span>
+      </div>
+
+      <!-- Submit -->
+      <button class="btn-submit" id="submitBtn" onclick="handleSubmit()">
+        Submit
+        <span class="spinner" aria-hidden="true"></span>
+      </button>
+
+      <!-- Success toast -->
+      <div class="toast" id="toast" role="status" aria-live="polite">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Customer saved successfully!
+      </div>
+
+    </section>
+
+    <!-- RIGHT: QR + Social -->
+    <section class="panel-right" aria-label="Store social links and QR code">
+
+      <p class="eyebrow">Follow &amp; stay in touch</p>
+      <h2>Scan to find<br>us online</h2>
+      <p class="subtitle">Find us on Instagram for the latest drops &amp; offers.</p>
+
+      <!-- Real QR code linking to Instagram -->
+      <div class="qr-wrap">
+        <div class="qr-inner">
+          <a href="https://www.instagram.com/alnaser.outlet" target="_blank" rel="noopener" aria-label="Follow us on Instagram">
+            <img
+              src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https://www.instagram.com/alnaser.outlet&bgcolor=111111&color=F7F4EF&margin=1"
+              alt="QR code to Al Nasser Outlet Instagram"
+            />
+          </a>
+        </div>
+      </div>
+
+      <p class="qr-label">Scan with your camera</p>
+
+      <!-- Social links -->
+      <div class="social-row">
+        <a href="https://www.instagram.com/alnaser.outlet" target="_blank" class="social-link" aria-label="Instagram">
+          <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          Instagram
+        </a>
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <a href="#" class="social-link" aria-label="TikTok">
+          <svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+          TikTok
+        </a>
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <a href="#" class="social-link" aria-label="Website">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          Website
+        </a>
+      </div>
+
+      <p class="store-stamp">Al Nasser Outlet</p>
+
+    </section>
+  </div>
+
+  <script>
+    // ─────────────────────────────────────────────────────────
+    // GOOGLE APPS SCRIPT URL:
+    // ─────────────────────────────────────────────────────────
+    const GOOGLE_SHEET_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz5aTLYmi2YJKrn5CgqWd6xVKW56w2WC-Of_X6Q8PCXeuV4OWPZZNLzg38cUytI1eWB/exec';
+    // ─────────────────────────────────────────────────────────
+
+    // Phone number: only allow digits, max 10
+    document.getElementById('customerPhone').addEventListener('input', function () {
+      this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
+      document.getElementById('phoneError').classList.remove('show');
+    });
+
+    // Validate phone: must start with 077, 078, or 079 and be exactly 10 digits
+    function isValidPhone(phone) {
+      return /^(077|078|079)\d{7}$/.test(phone);
+    }
+
+    async function handleSubmit() {
+      const nameEl  = document.getElementById('customerName');
+      const phoneEl = document.getElementById('customerPhone');
+      const btn     = document.getElementById('submitBtn');
+      const toast   = document.getElementById('toast');
+      const phoneError = document.getElementById('phoneError');
+
+      const name  = nameEl.value.trim();
+      const phone = phoneEl.value.trim();
+
+      // Validate
+      if (!name) { shake(nameEl, true); return; }
+      if (!isValidPhone(phone)) {
+        shake(phoneEl, true);
+        phoneError.classList.add('show');
+        return;
+      }
+
+      phoneError.classList.remove('show');
+
+      // Loading state
+      btn.classList.add('loading');
+      btn.disabled = true;
+      btn.childNodes[0].textContent = 'Saving… ';
+
+      try {
+        await fetch(GOOGLE_SHEET_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, phone })
+        });
+
+        nameEl.value  = '';
+        phoneEl.value = '';
+        showToast(toast);
+
+      } catch (err) {
+        if (GOOGLE_SHEET_SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL') {
+          nameEl.value  = '';
+          phoneEl.value = '';
+          showToast(toast, true);
+        } else {
+          alert('Network error — please check your connection and try again.');
+        }
+      } finally {
+        btn.classList.remove('loading');
+        btn.disabled = false;
+        btn.childNodes[0].textContent = 'Submit ';
+      }
+    }
+
+    function showToast(el, demo) {
+      el.querySelector('svg + text, svg').nextSibling.textContent = demo
+        ? ' Saved! (demo mode — add your script URL to go live)'
+        : ' Customer saved successfully!';
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 3500);
+    }
+
+    function shake(el, doShake) {
+      if (!doShake) return;
+      el.style.transition = 'transform .08s';
+      let i = 0;
+      const moves = [4, -4, 3, -3, 2, -2, 0];
+      const step = () => {
+        el.style.transform = `translateX(${moves[i]}px)`;
+        el.style.borderBottomColor = '#B03A2A';
+        if (++i < moves.length) setTimeout(step, 50);
+        else {
+          el.style.transition = '';
+          el.style.transform  = '';
+          setTimeout(() => el.style.borderBottomColor = '', 800);
+        }
+      };
+      step();
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleSubmit();
+    });
+  </script>
+</body>
+</html>
